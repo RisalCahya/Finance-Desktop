@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import 'features/finance/finance_overview.dart';
 import 'core/theme/app_theme.dart';
 import 'features/dashboard/dashboard_content.dart';
+import 'features/dashboard/services/dashboard_service.dart';
 import 'features/journal/screens/journal_overview.dart';
+import 'features/memories/screens/memories_overview.dart';
+import 'features/goals/screens/goals_overview.dart';
+import 'features/projects/screens/projects_overview.dart';
+import 'features/settings/screens/settings_screen.dart';
 import 'shared/widgets/module_placeholder.dart';
 import 'shared/widgets/sidebar.dart';
 
@@ -12,7 +17,9 @@ void main() {
 }
 
 class MyPersonalSpace extends StatelessWidget {
-  const MyPersonalSpace({super.key});
+  final DashboardService? dashboardService;
+
+  const MyPersonalSpace({super.key, this.dashboardService});
 
   @override
   Widget build(BuildContext context) {
@@ -20,13 +27,15 @@ class MyPersonalSpace extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'My Personal Space',
       theme: AppTheme.darkTheme,
-      home: const MainDashboard(),
+      home: MainDashboard(dashboardService: dashboardService),
     );
   }
 }
 
 class MainDashboard extends StatefulWidget {
-  const MainDashboard({super.key});
+  final DashboardService? dashboardService;
+
+  const MainDashboard({super.key, this.dashboardService});
 
   @override
   State<MainDashboard> createState() => _MainDashboardState();
@@ -34,6 +43,7 @@ class MainDashboard extends StatefulWidget {
 
 class _MainDashboardState extends State<MainDashboard> {
   int selectedIndex = 0;
+  int? _pendingQuickCreateIndex;
 
   final List<String> menuItems = [
     'Overview',
@@ -43,6 +53,7 @@ class _MainDashboardState extends State<MainDashboard> {
     'Goals',
     'Projects',
     'Travel',
+    'Settings',
   ];
 
   final List<IconData> menuIcons = [
@@ -53,6 +64,7 @@ class _MainDashboardState extends State<MainDashboard> {
     Icons.flag_rounded,
     Icons.code_rounded,
     Icons.flight_rounded,
+    Icons.settings_rounded,
   ];
 
   @override
@@ -68,6 +80,7 @@ class _MainDashboardState extends State<MainDashboard> {
             onItemSelected: (index) {
               setState(() {
                 selectedIndex = index;
+                _pendingQuickCreateIndex = null;
               });
             },
           ),
@@ -75,11 +88,29 @@ class _MainDashboardState extends State<MainDashboard> {
           // MAIN CONTENT
           Expanded(
             child: selectedIndex == 0
-                ? const DashboardContent()
+                ? DashboardContent(
+                    service: widget.dashboardService,
+                    onNavigate: (index) => setState(() {
+                      selectedIndex = index;
+                      _pendingQuickCreateIndex = null;
+                    }),
+                    onQuickCreate: (index) => setState(() {
+                      selectedIndex = index;
+                      _pendingQuickCreateIndex = index;
+                    }),
+                  )
                 : selectedIndex == 1
                 ? const FinanceOverview()
                 : selectedIndex == 2
-                ? const JournalOverview()
+                ? JournalOverview(startCreating: _pendingQuickCreateIndex == 2)
+                : selectedIndex == 3
+                ? MemoriesOverview(startCreating: _pendingQuickCreateIndex == 3)
+                : selectedIndex == 4
+                ? GoalsOverview(startCreating: _pendingQuickCreateIndex == 4)
+                : selectedIndex == 5
+                ? ProjectsOverview(startCreating: _pendingQuickCreateIndex == 5)
+                : selectedIndex == 7
+                ? const SettingsScreen()
                 : ModulePlaceholder(
                     title: menuItems[selectedIndex],
                     icon: menuIcons[selectedIndex],

@@ -13,8 +13,9 @@ enum _JournalView { list, calendar }
 
 class JournalOverview extends StatefulWidget {
   final JournalService? service;
+  final bool startCreating;
 
-  const JournalOverview({super.key, this.service});
+  const JournalOverview({super.key, this.service, this.startCreating = false});
 
   @override
   State<JournalOverview> createState() => _JournalOverviewState();
@@ -40,7 +41,11 @@ class _JournalOverviewState extends State<JournalOverview> {
   void initState() {
     super.initState();
     _service = widget.service ?? JournalService.instance;
-    _load();
+    _load().then((_) {
+      if (mounted && widget.startCreating) {
+        _openEditor();
+      }
+    });
   }
 
   @override

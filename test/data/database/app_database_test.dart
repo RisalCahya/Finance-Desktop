@@ -25,9 +25,9 @@ void main() {
     }
   });
 
-  for (final oldVersion in [1, 2, 3, 4]) {
+  for (final oldVersion in [1, 2, 3, 4, 5, 6, 7, 8]) {
     test(
-      'migrates version $oldVersion to 5 without losing Finance data',
+      'migrates version $oldVersion to 9 without losing Finance data',
       () async {
         final path = p.join(tempDirectory.path, 'v$oldVersion.db');
         await _createLegacyDatabase(factory, path, oldVersion);
@@ -88,10 +88,10 @@ void main() {
 
         final migrationRows = await db.query(
           'schema_migrations',
-          where: 'version IN (?, ?)',
-          whereArgs: [4, 5],
+          where: 'version IN (?, ?, ?, ?, ?, ?)',
+          whereArgs: [4, 5, 6, 7, 8, 9],
         );
-        expect(migrationRows, hasLength(2));
+        expect(migrationRows, hasLength(6));
         expect(await appDatabase.verifyIntegrity(), 'ok');
       },
     );
@@ -117,6 +117,18 @@ void main() {
         'journal_entries',
         'journal_tags',
         'journal_entry_tags',
+        'memory_albums',
+        'memories',
+        'memory_photos',
+        'goals',
+        'goal_milestones',
+        'goal_progress_history',
+        'habits',
+        'habit_logs',
+        'projects',
+        'project_tasks',
+        'project_subtasks',
+        'app_settings',
       ]) {
         final rows = await db.rawQuery(
           "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
@@ -229,6 +241,199 @@ Future<void> _createLegacyDatabase(
       'version': 4,
       'description': 'Legacy migration registry',
       'migrated_at': DateTime(2026, 1, 1).toUtc().toIso8601String(),
+    });
+  }
+
+  if (version >= 5) {
+    for (final statement in [
+      '''
+      CREATE TABLE journal_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        entry_at TEXT NOT NULL,
+        mood TEXT NOT NULL,
+        category TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE journal_tags (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        normalized_name TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE journal_entry_tags (
+        journal_entry_id INTEGER NOT NULL,
+        journal_tag_id INTEGER NOT NULL,
+        PRIMARY KEY (journal_entry_id, journal_tag_id)
+      )
+      ''',
+    ]) {
+      await db.execute(statement);
+    }
+    await db.insert('schema_migrations', {
+      'version': 5,
+      'description': 'Legacy Journal schema',
+      'migrated_at': DateTime(2026, 1, 2).toUtc().toIso8601String(),
+    });
+  }
+
+  if (version >= 6) {
+    await db.execute('''
+      CREATE TABLE memory_albums (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE memories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        album_id INTEGER,
+        title TEXT NOT NULL,
+        story TEXT NOT NULL,
+        memory_date TEXT NOT NULL,
+        location TEXT,
+        category TEXT NOT NULL,
+        is_favorite INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE memory_photos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        memory_id INTEGER NOT NULL,
+        relative_path TEXT NOT NULL,
+        original_name TEXT NOT NULL,
+        sort_order INTEGER NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
+    await db.insert('schema_migrations', {
+      'version': 6,
+      'description': 'Legacy Memories schema',
+      'migrated_at': DateTime(2026, 1, 3).toUtc().toIso8601String(),
+    });
+  }
+
+  if (version >= 7) {
+    for (final statement in [
+      '''
+      CREATE TABLE goals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT,
+        category TEXT NOT NULL,
+        target_date TEXT,
+        status TEXT NOT NULL,
+        progress INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE goal_milestones (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        due_date TEXT,
+        is_completed INTEGER NOT NULL DEFAULT 0,
+        completed_at TEXT,
+        sort_order INTEGER NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE goal_progress_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER NOT NULL,
+        progress INTEGER NOT NULL,
+        note TEXT,
+        achieved_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE habits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        goal_id INTEGER,
+        title TEXT NOT NULL,
+        description TEXT,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE habit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        habit_id INTEGER NOT NULL,
+        log_date TEXT NOT NULL,
+        note TEXT,
+        created_at TEXT NOT NULL,
+        UNIQUE(habit_id, log_date)
+      )
+      ''',
+    ]) {
+      await db.execute(statement);
+    }
+    await db.insert('schema_migrations', {
+      'version': 7,
+      'description': 'Legacy Goals schema',
+      'migrated_at': DateTime(2026, 1, 4).toUtc().toIso8601String(),
+    });
+  }
+
+  if (version >= 8) {
+    for (final statement in [
+      '''
+      CREATE TABLE projects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT,
+        category TEXT NOT NULL,
+        start_date TEXT NOT NULL,
+        deadline TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE project_tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        status TEXT NOT NULL,
+        priority TEXT NOT NULL,
+        due_date TEXT,
+        sort_order INTEGER NOT NULL,
+        completed_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+      ''',
+      '''
+      CREATE TABLE project_subtasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        task_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0,
+        sort_order INTEGER NOT NULL
+      )
+      ''',
+    ]) {
+      await db.execute(statement);
+    }
+    await db.insert('schema_migrations', {
+      'version': 8,
+      'description': 'Legacy Projects schema',
+      'migrated_at': DateTime(2026, 1, 5).toUtc().toIso8601String(),
     });
   }
 

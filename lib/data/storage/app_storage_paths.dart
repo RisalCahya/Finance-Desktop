@@ -14,6 +14,90 @@ class AppStoragePaths {
     return p.join(databaseDirectory, databaseName);
   }
 
+  static Future<String> preparePersistentDatabase(
+    DatabaseFactory factory, {
+    String? appDataDirectory,
+    String? legacyPath,
+  }) async {
+    final persistentPath = persistentDatabasePath(
+      appDataDirectory: appDataDirectory,
+    );
+    final sourcePath =
+        legacyPath ?? await legacyDatabasePath(factory);
+    if (persistentPath == null) {
+      return sourcePath;
+    }
+    final target = File(persistentPath);
+    if (await target.exists()) {
+      return persistentPath;
+    }
+
+    final source = File(sourcePath);
+    if (!await source.exists()) {
+      await target.parent.create(recursive: true);
+      return persistentPath;
+    }
+
+    final timestamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+      RegExp(r'[:.]'),
+      '-',
+    );
+    final backupDirectory = Directory(
+      p.join(target.parent.path, '.migration-backups', timestamp),
+    );
+    await backupDirectory.create(recursive: true);
+    final backup = await source.copy(p.join(backupDirectory.path, databaseName));
+    final sourceWal = File('$sourcePath-wal');
+    if (await sourceWal.exists()) {
+      await sourceWal.copy(p.join(backupDirectory.path, '$databaseName-wal'));
+    }
+
+    final staging = File('$persistentPath.migrating');
+    if (await staging.exists()) {
+      await staging.delete();
+    }
+    await source.copy(staging.path);
+    if (await sourceWal.exists()) {
+      await sourceWal.copy('${staging.path}-wal');
+    }
+
+    Database? verificationDatabase;
+    try {
+      verificationDatabase = await factory.openDatabase(staging.path);
+      final result = await verificationDatabase.rawQuery(
+        'PRAGMA integrity_check',
+      );
+      if (result.length != 1 || result.first.values.first != 'ok') {
+        throw StateError('Salinan database gagal verifikasi integritas.');
+      }
+      await verificationDatabase.close();
+      verificationDatabase = null;
+
+      if (await target.exists()) {
+        throw StateError(
+          'Database persistent muncul selama migrasi; data lama tidak diganti.',
+        );
+      }
+      await staging.rename(persistentPath);
+      return persistentPath;
+    } catch (error) {
+      if (verificationDatabase != null) {
+        await verificationDatabase.close();
+      }
+      if (await staging.exists()) {
+        await staging.delete();
+      }
+      final wal = File('${staging.path}-wal');
+      if (await wal.exists()) {
+        await wal.delete();
+      }
+      throw StateError(
+        'Migrasi database gagal. Database lama tetap tersedia di $sourcePath; '
+        'backup tersimpan di ${backup.path}. Penyebab: $error',
+      );
+    }
+  }
+
   static String? persistentApplicationDataDirectory({
     String? appDataDirectory,
   }) {

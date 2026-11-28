@@ -384,9 +384,12 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                       ),
                       PopupMenuButton<String>(
                         onSelected: (value) {
-                          if (value == 'edit')
+                          if (value == 'edit') {
                             _showBudgetDialog(budget: budget);
-                          if (value == 'delete') _deleteBudget(budget);
+                          }
+                          if (value == 'delete') {
+                            _deleteBudget(budget);
+                          }
                         },
                         itemBuilder: (context) => const [
                           PopupMenuItem(value: 'edit', child: Text('Edit')),
@@ -486,8 +489,9 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                       ),
                     ],
                     onChanged: (value) {
-                      if (value != null)
+                      if (value != null) {
                         setDialogState(() => selectedType = value);
+                      }
                     },
                   ),
                   const SizedBox(height: 12),
@@ -517,8 +521,9 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                     onChanged: (value) {
                       setDialogState(() {
                         selectedAccountId = value;
-                        if (selectedDestinationId == value)
+                        if (selectedDestinationId == value) {
                           selectedDestinationId = null;
+                        }
                       });
                     },
                   ),
@@ -562,8 +567,9 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                         firstDate: DateTime(2000),
                         lastDate: DateTime(2100),
                       );
-                      if (picked != null)
+                      if (picked != null) {
                         setDialogState(() => selectedDate = picked);
+                      }
                     },
                     icon: const Icon(Icons.calendar_today_outlined),
                     label: Text(_formatDate(selectedDate)),
