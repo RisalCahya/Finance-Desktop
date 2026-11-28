@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'features/finance/finance_overview.dart';
 import 'core/theme/app_theme.dart';
 import 'features/dashboard/dashboard_content.dart';
+import 'features/journal/screens/journal_overview.dart';
 import 'shared/widgets/module_placeholder.dart';
 import 'shared/widgets/sidebar.dart';
 
@@ -77,6 +78,8 @@ class _MainDashboardState extends State<MainDashboard> {
                 ? const DashboardContent()
                 : selectedIndex == 1
                 ? const FinanceOverview()
+                : selectedIndex == 2
+                ? const JournalOverview()
                 : ModulePlaceholder(
                     title: menuItems[selectedIndex],
                     icon: menuIcons[selectedIndex],

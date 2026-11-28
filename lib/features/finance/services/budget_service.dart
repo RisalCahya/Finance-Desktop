@@ -4,15 +4,19 @@ import '../models/budget_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class BudgetService {
-  BudgetService._();
+  BudgetService._(this._database);
 
-  static final BudgetService instance = BudgetService._();
+  BudgetService.test({required AppDatabase database}) : this._(database);
+
+  static final BudgetService instance = BudgetService._(AppDatabase.instance);
+
+  final AppDatabase _database;
 
   Future<List<FinanceBudget>> getBudgets({
     required int month,
     required int year,
   }) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     final result = await db.query(
       'budgets',
@@ -29,7 +33,7 @@ class BudgetService {
       throw ArgumentError('Kategori dan nominal budget harus valid.');
     }
 
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     await db.insert(
       'budgets',
@@ -39,7 +43,7 @@ class BudgetService {
   }
 
   Future<void> deleteBudget(int id) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     await db.delete('budgets', where: 'id = ?', whereArgs: [id]);
   }
@@ -49,7 +53,7 @@ class BudgetService {
     required int month,
     required int year,
   }) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     final result = await db.rawQuery(
       '''

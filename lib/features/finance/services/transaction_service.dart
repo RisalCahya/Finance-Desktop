@@ -2,15 +2,21 @@ import '../../../data/database/app_database.dart';
 import '../models/transaction_model.dart';
 
 class FinanceTransactionService {
-  FinanceTransactionService._();
+  FinanceTransactionService._(this._database);
 
-  static final FinanceTransactionService instance =
-      FinanceTransactionService._();
+  FinanceTransactionService.test({required AppDatabase database})
+    : this._(database);
+
+  static final FinanceTransactionService instance = FinanceTransactionService._(
+    AppDatabase.instance,
+  );
+
+  final AppDatabase _database;
 
   Future<int> addTransaction(FinanceTransaction transaction) async {
     _validateTransaction(transaction);
 
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     return db.transaction<int>((txn) async {
       await _applyBalanceChange(txn, transaction);
@@ -27,7 +33,7 @@ class FinanceTransactionService {
   ) async {
     _validateTransaction(updatedTransaction);
 
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     await db.transaction<void>((txn) async {
       final rows = await txn.query(
@@ -63,7 +69,7 @@ class FinanceTransactionService {
   }
 
   Future<void> deleteTransaction(int transactionId) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     await db.transaction<void>((txn) async {
       final rows = await txn.query(

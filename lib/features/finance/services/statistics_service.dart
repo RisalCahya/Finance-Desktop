@@ -2,9 +2,15 @@ import '../../../data/database/app_database.dart';
 import '../models/statistics_model.dart';
 
 class StatisticsService {
-  StatisticsService._();
+  StatisticsService._(this._database);
 
-  static final StatisticsService instance = StatisticsService._();
+  StatisticsService.test({required AppDatabase database}) : this._(database);
+
+  static final StatisticsService instance = StatisticsService._(
+    AppDatabase.instance,
+  );
+
+  final AppDatabase _database;
 
   static const uncategorizedLabel = 'Tanpa Kategori';
 
@@ -32,7 +38,7 @@ class StatisticsService {
   Future<List<MonthlyFinanceSummary>> getMonthlySummaries({
     required int year,
   }) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
 
     final rows = await db.rawQuery(
       '''
@@ -70,7 +76,7 @@ class StatisticsService {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
     final range = _range(startDate, endDate);
 
     final rows = await db.rawQuery(
@@ -109,7 +115,7 @@ class StatisticsService {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
-    final db = await AppDatabase.instance.database;
+    final db = await _database.database;
     final range = _range(startDate, endDate);
 
     final rows = await db.rawQuery(
