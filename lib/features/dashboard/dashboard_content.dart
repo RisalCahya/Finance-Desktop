@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/theme/app_theme.dart';
 
 class DashboardContent extends StatelessWidget {
@@ -15,20 +16,26 @@ class DashboardContent extends StatelessWidget {
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Good morning, Risal 👋',
-                    style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Here is your personal space overview.',
-                    style: TextStyle(color: AppTheme.mutedColor),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Good morning, Risal 👋',
+                      style: TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Here is your personal space overview.',
+                      style: TextStyle(color: AppTheme.mutedColor),
+                    ),
+                  ],
+                ),
               ),
+              SizedBox(width: 16),
               Icon(
                 Icons.notifications_none_rounded,
                 color: AppTheme.mutedColor,
@@ -167,11 +174,17 @@ class DashboardContent extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(Icons.history_rounded, color: AppTheme.mutedColor, size: 22),
+                Icon(
+                  Icons.history_rounded,
+                  color: AppTheme.mutedColor,
+                  size: 22,
+                ),
                 SizedBox(width: 12),
-                Text(
-                  'No activity recorded yet.',
-                  style: TextStyle(color: AppTheme.mutedColor),
+                Expanded(
+                  child: Text(
+                    'No activity recorded yet.',
+                    style: TextStyle(color: AppTheme.mutedColor),
+                  ),
                 ),
               ],
             ),
@@ -215,7 +228,10 @@ class SummaryCard extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 25),
           const SizedBox(height: 17),
-          Text(title, style: const TextStyle(color: AppTheme.mutedColor, fontSize: 12)),
+          Text(
+            title,
+            style: const TextStyle(color: AppTheme.mutedColor, fontSize: 12),
+          ),
           const SizedBox(height: 7),
           Text(
             value,
@@ -231,4 +247,3 @@ class SummaryCard extends StatelessWidget {
     );
   }
 }
-

@@ -29,12 +29,18 @@ class AppSidebar extends StatelessWidget {
               Icon(Icons.blur_on_rounded,
                   color: AppTheme.accentColor, size: 30),
               SizedBox(width: 10),
-              Text(
-                'MY SPACE',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
+              Expanded(
+                child: FittedBox(
+                  alignment: Alignment.centerLeft,
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'MY SPACE',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -50,48 +56,61 @@ class AppSidebar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-          ...List.generate(menuItems.length, (index) {
-            final isSelected = selectedIndex == index;
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: List.generate(menuItems.length, (index) {
+                final isSelected = selectedIndex == index;
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: () => onItemSelected(index),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppTheme.accentColor.withValues(alpha: 0.15)
-                        : Colors.transparent,
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
                     borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        menuIcons[index],
-                        size: 19,
+                    onTap: () => onItemSelected(index),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 13,
+                      ),
+                      decoration: BoxDecoration(
                         color: isSelected
-                            ? AppTheme.accentColor
-                            : AppTheme.mutedColor,
+                            ? AppTheme.accentColor.withValues(alpha: 0.15)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        menuItems[index],
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : AppTheme.mutedColor,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.normal,
-                        ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            menuIcons[index],
+                            size: 19,
+                            color: isSelected
+                                ? AppTheme.accentColor
+                                : AppTheme.mutedColor,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              menuItems[index],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppTheme.mutedColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          }),
-          const Spacer(),
+                );
+              }),
+            ),
+          ),
           const Divider(color: Color(0xFF303748)),
           const Row(
             children: [
@@ -101,14 +120,27 @@ class AppSidebar extends StatelessWidget {
                 child: Icon(Icons.person, color: Colors.white, size: 19),
               ),
               SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('My Profile',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
-                  Text('Personal Workspace',
-                      style: TextStyle(color: AppTheme.mutedColor, fontSize: 10)),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'My Profile',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      'Personal Workspace',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppTheme.mutedColor,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
