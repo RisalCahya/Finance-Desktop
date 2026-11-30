@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_layout_tokens.dart';
+import '../../core/theme/app_semantic_colors.dart';
 
 import '../../data/database/app_database.dart';
 
@@ -166,7 +168,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
         title: Text(budget == null ? 'Tambah Budget' : 'Edit Budget'),
         content: SizedBox(
           width: 380,
@@ -266,7 +267,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
         title: const Text('Hapus budget?'),
         content: Text('Budget kategori "${budget.category}" akan dihapus.'),
         actions: [
@@ -299,6 +299,8 @@ class _FinanceOverviewState extends State<FinanceOverview> {
   }
 
   Widget _buildBudgetSection() {
+    final colors = AppColors.of(context);
+    final semantic = AppSemanticColors.of(context);
     final now = DateTime.now();
     const monthNames = [
       'Januari',
@@ -336,7 +338,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
         const SizedBox(height: 6),
         Text(
           '${monthNames[now.month - 1]} ${now.year}',
-          style: const TextStyle(color: AppTheme.mutedColor),
+          style: TextStyle(color: colors.secondaryText),
         ),
         const SizedBox(height: 12),
         if (_budgets.isEmpty)
@@ -344,13 +346,14 @@ class _FinanceOverviewState extends State<FinanceOverview> {
             width: double.infinity,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: AppTheme.cardColor,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFF293143)),
+              color: colors.surface,
+              borderRadius: AppRadii.cardRadius,
+              border: Border.all(color: colors.border),
+              boxShadow: AppShadows.card,
             ),
-            child: const Text(
+            child: Text(
               'Belum ada budget bulan ini. Tambahkan anggaran untuk memantau pengeluaranmu.',
-              style: TextStyle(color: AppTheme.mutedColor, height: 1.5),
+              style: TextStyle(color: colors.secondaryText, height: 1.5),
             ),
           )
         else
@@ -367,9 +370,10 @@ class _FinanceOverviewState extends State<FinanceOverview> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF293143)),
+                color: colors.surface,
+                borderRadius: AppRadii.cardRadius,
+                border: Border.all(color: colors.border),
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,11 +416,11 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 9,
-                      backgroundColor: const Color(0xFF30394B),
+                      backgroundColor: colors.surfaceSubtle,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         exceeded
-                            ? const Color(0xFFE06C6C)
-                            : AppTheme.accentColor,
+                            ? semantic.danger
+                            : colors.primary,
                       ),
                     ),
                   ),
@@ -427,8 +431,8 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                         : 'Sisa: ${_formatRupiah(remaining)}',
                     style: TextStyle(
                       color: exceeded
-                          ? const Color(0xFFE06C6C)
-                          : AppTheme.mutedColor,
+                          ? semantic.danger
+                          : colors.secondaryText,
                       fontSize: 12,
                     ),
                   ),
@@ -460,7 +464,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: const Text('Edit Transaksi'),
           content: SizedBox(
             width: 420,
@@ -672,7 +675,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
         title: const Text('Hapus transaksi?'),
         content: const Text(
           'Transaksi akan dihapus dan saldo rekening akan disesuaikan otomatis.',
@@ -684,7 +686,8 @@ class _FinanceOverviewState extends State<FinanceOverview> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFE06C6C),
+              backgroundColor: AppSemanticColors.of(dialogContext).danger,
+              foregroundColor: AppSemanticColors.of(dialogContext).onDanger,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Hapus'),
@@ -778,7 +781,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
               }).toList();
 
               return AlertDialog(
-                backgroundColor: AppTheme.cardColor,
                 title: const Text('Riwayat Transaksi'),
                 content: SizedBox(
                   width: 850,
@@ -894,16 +896,22 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           '${filteredRows.length} transaksi ditemukan',
-                          style: const TextStyle(color: AppTheme.mutedColor),
+                          style: TextStyle(
+                            color: AppColors.of(context).secondaryText,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(
                         child: filteredRows.isEmpty
-                            ? const Center(
+                            ? Center(
                                 child: Text(
                                   'Tidak ada transaksi yang cocok.',
-                                  style: TextStyle(color: AppTheme.mutedColor),
+                                  style: TextStyle(
+                                    color: AppColors.of(
+                                      context,
+                                    ).secondaryText,
+                                  ),
                                 ),
                               )
                             : ListView.separated(
@@ -967,7 +975,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: AppTheme.cardColor,
 
               title: Text(
                 existingAccount == null ? 'Tambah Rekening' : 'Edit Rekening',
@@ -1158,7 +1165,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppTheme.cardColor,
 
           title: const Text('Hapus rekening?'),
 
@@ -1173,7 +1179,8 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFE06C6C),
+                backgroundColor: AppSemanticColors.of(dialogContext).danger,
+                foregroundColor: AppSemanticColors.of(dialogContext).onDanger,
               ),
 
               onPressed: () => Navigator.pop(dialogContext, true),
@@ -1311,7 +1318,6 @@ class _FinanceOverviewState extends State<FinanceOverview> {
             }
 
             return AlertDialog(
-              backgroundColor: AppTheme.cardColor,
 
               title: const Text('Tambah Transaksi'),
 
@@ -1581,6 +1587,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(30),
 
@@ -1588,7 +1595,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          const Text(
+          Text(
             'Finance',
 
             style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
@@ -1596,10 +1603,10 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
           const SizedBox(height: 8),
 
-          const Text(
+          Text(
             'Pantau saldo dan aktivitas keuanganmu.',
 
-            style: TextStyle(color: AppTheme.mutedColor),
+            style: TextStyle(color: colors.secondaryText),
           ),
 
           const SizedBox(height: 28),
@@ -1631,7 +1638,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
                     icon: Icons.south_west_rounded,
 
-                    color: const Color(0xFF58C9A5),
+                    color: AppSemanticColors.of(context).success,
                   ),
 
                   _FinanceSummaryCard(
@@ -1643,7 +1650,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
                     icon: Icons.north_east_rounded,
 
-                    color: const Color(0xFFE78B8B),
+                    color: AppSemanticColors.of(context).danger,
                   ),
                 ],
               );
@@ -1695,21 +1702,20 @@ class _FinanceOverviewState extends State<FinanceOverview> {
               padding: const EdgeInsets.all(24),
 
               decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-
-                borderRadius: BorderRadius.circular(14),
-
-                border: Border.all(color: const Color(0xFF293143)),
+                color: colors.surface,
+                borderRadius: AppRadii.cardRadius,
+                border: Border.all(color: colors.border),
+                boxShadow: AppShadows.card,
               ),
 
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.account_balance_wallet_outlined,
 
                     size: 34,
 
-                    color: AppTheme.mutedColor,
+                    color: colors.secondaryText,
                   ),
 
                   SizedBox(height: 12),
@@ -1727,7 +1733,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
 
                     textAlign: TextAlign.center,
 
-                    style: TextStyle(color: AppTheme.mutedColor, height: 1.5),
+                    style: TextStyle(color: colors.secondaryText, height: 1.5),
                   ),
                 ],
               ),
@@ -1786,16 +1792,15 @@ class _FinanceOverviewState extends State<FinanceOverview> {
               padding: const EdgeInsets.all(22),
 
               decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-
-                borderRadius: BorderRadius.circular(14),
-
-                border: Border.all(color: const Color(0xFF293143)),
+                color: colors.surface,
+                borderRadius: AppRadii.cardRadius,
+                border: Border.all(color: colors.border),
+                boxShadow: AppShadows.card,
               ),
 
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.receipt_long_outlined, color: AppTheme.mutedColor),
+                  Icon(Icons.receipt_long_outlined, color: colors.secondaryText),
 
                   SizedBox(width: 12),
 
@@ -1803,7 +1808,7 @@ class _FinanceOverviewState extends State<FinanceOverview> {
                     child: Text(
                       'Belum ada transaksi yang dicatat.',
 
-                      style: TextStyle(color: AppTheme.mutedColor),
+                      style: TextStyle(color: colors.secondaryText),
                     ),
                   ),
                 ],
@@ -1882,28 +1887,28 @@ class _TotalBalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       width: double.infinity,
 
       padding: const EdgeInsets.all(25),
 
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-
-        gradient: const LinearGradient(
-          colors: [Color(0xFF293A60), Color(0xFF202B43)],
-        ),
+        color: colors.surface,
+        borderRadius: AppRadii.largeRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          const Text(
+          Text(
             'TOTAL SALDO',
 
             style: TextStyle(
-              color: Color(0xFFBBC6DE),
+              color: colors.secondaryText,
 
               fontSize: 11,
 
@@ -1923,10 +1928,10 @@ class _TotalBalanceCard extends StatelessWidget {
 
           const SizedBox(height: 6),
 
-          const Text(
+          Text(
             'Gabungan seluruh rekening dan dompet',
 
-            style: TextStyle(color: Color(0xFFBBC6DE)),
+            style: TextStyle(color: colors.secondaryText),
           ),
         ],
       ),
@@ -1970,17 +1975,17 @@ class _AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       width: double.infinity,
 
       padding: const EdgeInsets.fromLTRB(20, 14, 12, 14),
 
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-
-        borderRadius: BorderRadius.circular(14),
-
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
 
       child: Row(
@@ -1991,12 +1996,12 @@ class _AccountCard extends StatelessWidget {
             height: 44,
 
             decoration: BoxDecoration(
-              color: AppTheme.accentColor.withValues(alpha: 0.12),
+              color: colors.primary.withValues(alpha: 0.1),
 
               borderRadius: BorderRadius.circular(12),
             ),
 
-            child: Icon(_icon, color: AppTheme.accentColor),
+            child: Icon(_icon, color: colors.primary),
           ),
 
           const SizedBox(width: 14),
@@ -2017,8 +2022,8 @@ class _AccountCard extends StatelessWidget {
                 Text(
                   account.type,
 
-                  style: const TextStyle(
-                    color: AppTheme.mutedColor,
+                  style: TextStyle(
+                    color: colors.secondaryText,
 
                     fontSize: 12,
                   ),
@@ -2042,7 +2047,7 @@ class _AccountCard extends StatelessWidget {
               if (value == 'delete') onDelete();
             },
 
-            itemBuilder: (context) => const [
+            itemBuilder: (context) => [
               PopupMenuItem(
                 value: 'edit',
 
@@ -2067,7 +2072,7 @@ class _AccountCard extends StatelessWidget {
 
                       size: 18,
 
-                      color: Color(0xFFE06C6C),
+                      color: AppSemanticColors.of(context).danger,
                     ),
 
                     SizedBox(width: 10),
@@ -2097,6 +2102,7 @@ class _TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final type = transaction['type'] as String;
 
     final amount = transaction['amount'] as int;
@@ -2114,10 +2120,10 @@ class _TransactionCard extends StatelessWidget {
     final isTransfer = type == 'transfer';
 
     final color = isIncome
-        ? const Color(0xFF58C9A5)
+        ? AppSemanticColors.of(context).success
         : isTransfer
-        ? AppTheme.accentColor
-        : const Color(0xFFE78B8B);
+        ? colors.primary
+        : AppSemanticColors.of(context).danger;
 
     final title = isTransfer
         ? '$accountName → ${destinationName ?? 'Rekening'}'
@@ -2135,11 +2141,10 @@ class _TransactionCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
 
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-
-        borderRadius: BorderRadius.circular(14),
-
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
 
       child: Row(
@@ -2171,8 +2176,8 @@ class _TransactionCard extends StatelessWidget {
                 Text(
                   '${_formatDate(date)} • $accountName',
 
-                  style: const TextStyle(
-                    color: AppTheme.mutedColor,
+                  style: TextStyle(
+                    color: colors.secondaryText,
 
                     fontSize: 12,
                   ),
@@ -2192,7 +2197,7 @@ class _TransactionCard extends StatelessWidget {
                 if (value == 'edit') onEdit?.call();
                 if (value == 'delete') onDelete?.call();
               },
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'edit',
                   child: Row(
@@ -2210,7 +2215,7 @@ class _TransactionCard extends StatelessWidget {
                       Icon(
                         Icons.delete_outline,
                         size: 18,
-                        color: Color(0xFFE06C6C),
+                        color: AppSemanticColors.of(context).danger,
                       ),
                       SizedBox(width: 8),
                       Text('Hapus'),
@@ -2250,17 +2255,17 @@ class _FinanceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       width: width,
 
       padding: const EdgeInsets.all(20),
 
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-
-        borderRadius: BorderRadius.circular(14),
-
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
 
       child: Row(
@@ -2289,8 +2294,8 @@ class _FinanceSummaryCard extends StatelessWidget {
                 Text(
                   title,
 
-                  style: const TextStyle(
-                    color: AppTheme.mutedColor,
+                  style: TextStyle(
+                    color: colors.secondaryText,
 
                     fontSize: 12,
                   ),

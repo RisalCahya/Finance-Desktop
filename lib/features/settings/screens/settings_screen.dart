@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
+import '../../../core/theme/app_semantic_colors.dart';
 import '../../../data/backup/backup_service.dart';
 import '../../../data/database/app_database.dart';
 import '../../../shared/widgets/async_state_widgets.dart';
@@ -120,7 +122,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: const Text('Restore backup?'),
           content: Text(
             'Operasi ini mengganti database dan file aktif dari backup.\n\n'
@@ -136,7 +137,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFE06C6C),
+                backgroundColor: AppSemanticColors.of(dialogContext).danger,
+                foregroundColor: AppSemanticColors.of(dialogContext).onDanger,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('Restore'),
@@ -174,6 +176,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(30),
       child: Column(
@@ -184,9 +187,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Penyimpanan lokal, backup, dan informasi aplikasi.',
-            style: TextStyle(color: AppTheme.mutedColor),
+            style: TextStyle(color: colors.secondaryText),
           ),
           const SizedBox(height: 24),
           if (_loading)
@@ -225,10 +228,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'Backup & Restore',
               icon: Icons.archive_outlined,
               children: [
-                const Text(
+                Text(
                   'Backup berisi snapshot SQLite dan seluruh foto Memories. '
                   'File ZIP dapat dipindahkan ke komputer lain.',
-                  style: TextStyle(color: AppTheme.mutedColor, height: 1.5),
+                  style: TextStyle(color: colors.secondaryText, height: 1.5),
                 ),
                 const SizedBox(height: 16),
                 Wrap(
@@ -254,11 +257,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Database lama tidak dihapus. Migrasi dan restore menyimpan '
                   'copy rollback serta memvalidasi integritas sebelum digunakan.',
                   style: TextStyle(
-                    color: AppTheme.mutedColor,
+                    color: colors.secondaryText,
                     fontSize: 12,
                     height: 1.5,
                   ),
@@ -277,68 +280,81 @@ Widget _section({
   required IconData icon,
   required List<Widget> children,
 }) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(22),
-    decoration: BoxDecoration(
-      color: AppTheme.cardColor,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFF293143)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+  return Builder(
+    builder: (context) {
+      final colors = AppColors.of(context);
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: AppRadii.cardRadius,
+          border: Border.all(color: colors.border),
+          boxShadow: AppShadows.card,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: AppTheme.accentColor),
-            const SizedBox(width: 10),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            Row(
+              children: [
+                Icon(icon, color: colors.primary),
+                const SizedBox(width: 10),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 16),
+            ...children,
           ],
         ),
-        const SizedBox(height: 16),
-        ...children,
-      ],
-    ),
+      );
+    },
   );
 }
 
 Widget _infoRow(String label, String value) {
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 150,
-          child: Text(
-            label,
-            style: const TextStyle(color: AppTheme.mutedColor),
-          ),
+  return Builder(
+    builder: (context) {
+      final colors = AppColors.of(context);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 150,
+              child: Text(label, style: TextStyle(color: colors.secondaryText)),
+            ),
+            Expanded(child: Text(value)),
+          ],
         ),
-        Expanded(child: Text(value)),
-      ],
-    ),
+      );
+    },
   );
 }
 
 Widget _pathRow(String label, String value) {
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 150,
-          child: Text(
-            label,
-            style: const TextStyle(color: AppTheme.mutedColor),
-          ),
+  return Builder(
+    builder: (context) {
+      final colors = AppColors.of(context);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 150,
+              child: Text(label, style: TextStyle(color: colors.secondaryText)),
+            ),
+            Expanded(child: SelectableText(value)),
+          ],
         ),
-        Expanded(child: SelectableText(value)),
-      ],
-    ),
+      );
+    },
   );
 }
 

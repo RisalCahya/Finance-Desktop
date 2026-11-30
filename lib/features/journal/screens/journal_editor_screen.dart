@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_semantic_colors.dart';
 import '../models/journal_entry.dart';
 import '../services/journal_service.dart';
 
@@ -164,6 +165,8 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final semantic = AppSemanticColors.of(context);
     final suggestions = _availableTags
         .where(
           (tag) =>
@@ -176,7 +179,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.sidebarColor,
         title: Text(widget.entry == null ? 'Tulis Jurnal' : 'Edit Jurnal'),
         actions: [
           Padding(
@@ -323,9 +325,12 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                   ],
                   if (suggestions.isNotEmpty) ...[
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Gunakan kembali',
-                      style: TextStyle(color: AppTheme.mutedColor, fontSize: 12),
+                      style: TextStyle(
+                        color: colors.secondaryText,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(height: 7),
                     Wrap(
@@ -344,8 +349,8 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                     const SizedBox(height: 8),
                     Text(
                       'Saran tag tidak dapat dimuat: $_tagLoadError',
-                      style: const TextStyle(
-                          color: Color(0xFFE78B8B),
+                      style: TextStyle(
+                          color: semantic.danger,
                           fontSize: 12,
                       ),
                     ),

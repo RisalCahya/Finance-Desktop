@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
+
+import '../../core/theme/app_colors.dart';
 
 class ModulePlaceholder extends StatelessWidget {
   final String title;
@@ -9,20 +10,20 @@ class ModulePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: AppTheme.accentColor, size: 55),
+          Icon(icon, color: colors.primary, size: 55),
           const SizedBox(height: 18),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
-          ),
+          Text(title, style: Theme.of(context).textTheme.headlineLarge),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'This module is coming soon.',
-            style: TextStyle(color: AppTheme.mutedColor),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.secondaryText),
           ),
         ],
       ),

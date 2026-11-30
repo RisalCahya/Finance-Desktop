@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../../../shared/widgets/confirmation_dialog.dart';
 import '../models/goal_model.dart';
 import '../services/goal_service.dart';
@@ -67,7 +68,6 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: const Text('Perbarui Progress'),
           content: SizedBox(
             width: 430,
@@ -130,7 +130,6 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: const Text('Tambah Milestone'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -214,9 +213,9 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.sidebarColor,
         title: const Text('Detail Goal'),
         actions: [
           IconButton(
@@ -264,18 +263,19 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   if (_milestones.isEmpty)
-                    const Text(
+                    Text(
                       'Belum ada milestone.',
-                      style: TextStyle(color: AppTheme.mutedColor),
+                      style: TextStyle(color: colors.secondaryText),
                     )
                   else
                     ..._milestones.map(
                       (milestone) => Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: AppTheme.cardColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF293143)),
+                          color: colors.surface,
+                          borderRadius: AppRadii.mediumRadius,
+                          border: Border.all(color: colors.border),
+                          boxShadow: AppShadows.card,
                         ),
                         child: CheckboxListTile(
                           value: milestone.isCompleted,
@@ -317,16 +317,16 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   if (_history.isEmpty)
-                    const Text(
+                    Text(
                       'Belum ada riwayat.',
-                      style: TextStyle(color: AppTheme.mutedColor),
+                      style: TextStyle(color: colors.secondaryText),
                     )
                   else
                     ..._history.map(
                       (entry) => ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          backgroundColor: AppTheme.accentColor.withValues(
+                          backgroundColor: colors.primary.withValues(
                             alpha: 0.15,
                           ),
                           child: Text('${entry.progress}%'),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_layout_tokens.dart';
+import '../../core/theme/app_semantic_colors.dart';
 
 class AppLoadingState extends StatelessWidget {
   final String message;
@@ -9,6 +11,7 @@ class AppLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -17,7 +20,9 @@ class AppLoadingState extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             message,
-            style: const TextStyle(color: AppTheme.mutedColor),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colors.secondaryText),
           ),
         ],
       ),
@@ -39,30 +44,38 @@ class AppErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final semantic = AppSemanticColors.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFE78B8B),
+            color: semantic.danger,
             size: 32,
           ),
-          const SizedBox(height: 12),
-          Text(message, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           if (error != null) ...[
             const SizedBox(height: 6),
             Text(
               error.toString(),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.mutedColor, fontSize: 12),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.secondaryText,
+              ),
             ),
           ],
           if (onRetry != null) ...[
@@ -95,25 +108,29 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppTheme.mutedColor, size: 36),
-          const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Icon(icon, color: colors.secondaryText, size: 36),
+          const SizedBox(height: AppSpacing.sm),
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
           Text(
             description,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppTheme.mutedColor, height: 1.5),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: colors.secondaryText,
+            ),
           ),
           if (action != null) ...[const SizedBox(height: 14), action!],
         ],

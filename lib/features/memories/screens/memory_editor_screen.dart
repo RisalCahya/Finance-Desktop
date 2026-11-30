@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
 import '../models/memory_model.dart';
 import '../services/memory_service.dart';
 import '../widgets/memory_photo.dart';
@@ -119,12 +119,12 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final existingPhotos = widget.memory?.photos
         .where((photo) => !_deletedPhotoIds.contains(photo.id))
         .toList();
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.sidebarColor,
         title: Text(
           widget.memory == null ? 'Tambah Kenangan' : 'Edit Kenangan',
         ),
@@ -283,13 +283,13 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFF394157)),
+                        border: Border.all(color: colors.border),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Belum ada foto. Foto akan disimpan di direktori aplikasi.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppTheme.mutedColor),
+                        style: TextStyle(color: colors.secondaryText),
                       ),
                     )
                   else
@@ -321,7 +321,7 @@ class _MemoryEditorScreenState extends State<MemoryEditorScreen> {
                                 errorBuilder: (_, _, _) => Container(
                                   width: 150,
                                   height: 120,
-                                  color: const Color(0xFF293143),
+                                  color: colors.surfaceSubtle,
                                   child: const Icon(
                                     Icons.broken_image_outlined,
                                   ),
@@ -359,10 +359,14 @@ class _PhotoTile extends StatelessWidget {
         IconButton(
           tooltip: 'Hapus foto',
           onPressed: onRemove,
-          icon: const CircleAvatar(
+          icon: CircleAvatar(
             radius: 13,
-            backgroundColor: Colors.black54,
-            child: Icon(Icons.close, size: 16, color: Colors.white),
+            backgroundColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.65),
+            child: Icon(
+              Icons.close,
+              size: 16,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
           ),
         ),
       ],

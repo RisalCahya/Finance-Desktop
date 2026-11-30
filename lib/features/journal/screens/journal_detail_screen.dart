@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../../../shared/widgets/confirmation_dialog.dart';
 import '../models/journal_entry.dart';
 import '../services/journal_service.dart';
@@ -82,9 +83,9 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.sidebarColor,
         title: const Text('Detail Jurnal'),
         actions: [
           IconButton(
@@ -112,16 +113,17 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF293143)),
+                color: colors.surface,
+                borderRadius: AppRadii.largeRadius,
+                border: Border.all(color: colors.border),
+                boxShadow: AppShadows.card,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     _entry.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
@@ -152,20 +154,20 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const Divider(color: Color(0xFF303748)),
+                  const Divider(),
                   const SizedBox(height: 24),
                   SelectableText(
                     _entry.content,
                     style: const TextStyle(fontSize: 16, height: 1.7),
                   ),
                   const SizedBox(height: 28),
-                  const Divider(color: Color(0xFF303748)),
+                  const Divider(),
                   const SizedBox(height: 14),
                   Text(
                     'Dibuat: ${_formatDateTime(_entry.createdAt ?? _entry.entryAt)}'
                     '\nDiperbarui: ${_formatDateTime(_entry.updatedAt ?? _entry.entryAt)}',
-                    style: const TextStyle(
-                      color: AppTheme.mutedColor,
+                    style: TextStyle(
+                      color: colors.secondaryText,
                       fontSize: 12,
                       height: 1.5,
                     ),
@@ -188,16 +190,17 @@ class _DetailChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFF293143),
+        color: colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppTheme.mutedColor),
+          Icon(icon, size: 14, color: colors.secondaryText),
           const SizedBox(width: 6),
           Text(label, style: const TextStyle(fontSize: 12)),
         ],

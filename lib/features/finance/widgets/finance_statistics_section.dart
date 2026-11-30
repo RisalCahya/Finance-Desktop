@@ -2,7 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../models/statistics_model.dart';
 import '../services/statistics_service.dart';
 
@@ -137,20 +138,20 @@ class _FinanceStatisticsSectionState extends State<FinanceStatisticsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Statistik Keuangan',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Analisis pemasukan dan pengeluaran tanpa menghitung transfer.',
-          style: TextStyle(color: AppTheme.mutedColor),
+          style: TextStyle(color: AppColors.of(context).secondaryText),
         ),
         const SizedBox(height: 14),
         _buildFilters(),
         const SizedBox(height: 16),
         if (_isLoading)
-          const _StatisticsMessage(
+          _StatisticsMessage(
             icon: CircularProgressIndicator(),
             title: 'Memuat statistik...',
           )
@@ -166,8 +167,11 @@ class _FinanceStatisticsSectionState extends State<FinanceStatisticsSection> {
             ),
           )
         else if (_statistics == null)
-          const _StatisticsMessage(
-            icon: Icon(Icons.insights_outlined, color: AppTheme.mutedColor),
+          _StatisticsMessage(
+            icon: Icon(
+              Icons.insights_outlined,
+              color: AppColors.of(context).secondaryText,
+            ),
             title: 'Statistik belum tersedia',
           )
         else ...[
@@ -252,7 +256,11 @@ class _FinanceStatisticsSectionState extends State<FinanceStatisticsSection> {
                 onPressed: _isLoading ? null : () => _changeMonth(1),
                 icon: const Icon(Icons.chevron_right),
               ),
-              Container(width: 1, height: 24, color: const Color(0xFF394157)),
+              Container(
+                width: 1,
+                height: 24,
+                color: AppColors.of(context).divider,
+              ),
             ],
             Padding(
               padding: const EdgeInsets.only(left: 8, right: 14),
@@ -321,7 +329,7 @@ class _FinanceStatisticsSectionState extends State<FinanceStatisticsSection> {
               amount: summary.balance,
               icon: Icons.balance_outlined,
               color: summary.balance >= 0
-                  ? AppTheme.accentColor
+                  ? AppColors.of(context).primary
                   : const Color(0xFFF2B866),
             ),
           ],
@@ -340,9 +348,10 @@ class _FilterGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF293143)),
+        color: AppColors.of(context).surface,
+        borderRadius: AppRadii.controlRadius,
+        border: Border.all(color: AppColors.of(context).border),
+        boxShadow: AppShadows.card,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
@@ -369,7 +378,7 @@ class _StatisticsValueCard extends StatelessWidget {
     return Container(
       width: width,
       padding: const EdgeInsets.all(18),
-      decoration: _panelDecoration(),
+      decoration: _panelDecoration(context),
       child: Row(
         children: [
           Container(
@@ -388,8 +397,8 @@ class _StatisticsValueCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: AppTheme.mutedColor,
+                  style: TextStyle(
+                    color: AppColors.of(context).secondaryText,
                     fontSize: 12,
                   ),
                 ),
@@ -443,7 +452,7 @@ class _MonthlyBarChart extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: _panelDecoration(),
+      decoration: _panelDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -455,12 +464,12 @@ class _MonthlyBarChart extends StatelessWidget {
           const _ChartLegend(),
           const SizedBox(height: 18),
           if (maxAmount == 0)
-            const SizedBox(
+            SizedBox(
               height: 190,
               child: Center(
                 child: Text(
                   'Belum ada transaksi pada tahun ini.',
-                  style: TextStyle(color: AppTheme.mutedColor),
+                  style: TextStyle(color: AppColors.of(context).secondaryText),
                 ),
               ),
             )
@@ -512,8 +521,8 @@ class _MonthlyBarChart extends StatelessWidget {
                                 const SizedBox(height: 8),
                                 Text(
                                   _shortMonths[item.month - 1],
-                                  style: const TextStyle(
-                                    color: AppTheme.mutedColor,
+                                  style: TextStyle(
+                                    color: AppColors.of(context).secondaryText,
                                     fontSize: 11,
                                   ),
                                 ),
@@ -589,7 +598,7 @@ class _CategoryDiagram extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: _panelDecoration(),
+      decoration: _panelDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -599,7 +608,7 @@ class _CategoryDiagram extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           if (categories.isEmpty || total == 0)
-            const SizedBox(
+            SizedBox(
               height: 212,
               child: Center(
                 child: Column(
@@ -608,13 +617,15 @@ class _CategoryDiagram extends StatelessWidget {
                     Icon(
                       Icons.pie_chart_outline,
                       size: 38,
-                      color: AppTheme.mutedColor,
+                      color: AppColors.of(context).secondaryText,
                     ),
                     SizedBox(height: 12),
                     Text(
                       'Belum ada pengeluaran pada periode ini.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppTheme.mutedColor),
+                      style: TextStyle(
+                        color: AppColors.of(context).secondaryText,
+                      ),
                     ),
                   ],
                 ),
@@ -636,10 +647,10 @@ class _CategoryDiagram extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
+                          Text(
                             'TOTAL',
                             style: TextStyle(
-                              color: AppTheme.mutedColor,
+                              color: AppColors.of(context).secondaryText,
                               fontSize: 10,
                               letterSpacing: 1,
                             ),
@@ -652,9 +663,7 @@ class _CategoryDiagram extends StatelessWidget {
                               ),
                               child: Text(
                                 _formatRupiahCompact(total),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),
@@ -731,8 +740,8 @@ class _CategoryLegendItem extends StatelessWidget {
               ),
               Text(
                 '${category.percentage.toStringAsFixed(1)}%',
-                style: const TextStyle(
-                  color: AppTheme.mutedColor,
+                style: TextStyle(
+                  color: AppColors.of(context).secondaryText,
                   fontSize: 10,
                 ),
               ),
@@ -811,7 +820,10 @@ class _LegendItem extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(color: AppTheme.mutedColor, fontSize: 11),
+          style: TextStyle(
+            color: AppColors.of(context).secondaryText,
+            fontSize: 11,
+          ),
         ),
       ],
     );
@@ -836,7 +848,7 @@ class _StatisticsMessage extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(30),
-      decoration: _panelDecoration(),
+      decoration: _panelDecoration(context),
       child: Column(
         children: [
           SizedBox(width: 28, height: 28, child: icon),
@@ -847,7 +859,7 @@ class _StatisticsMessage extends StatelessWidget {
             Text(
               description!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.mutedColor),
+              style: TextStyle(color: AppColors.of(context).secondaryText),
             ),
           ],
           if (action != null) ...[const SizedBox(height: 10), action!],
@@ -857,11 +869,13 @@ class _StatisticsMessage extends StatelessWidget {
   }
 }
 
-BoxDecoration _panelDecoration() {
+BoxDecoration _panelDecoration(BuildContext context) {
+  final colors = AppColors.of(context);
   return BoxDecoration(
-    color: AppTheme.cardColor,
-    borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: const Color(0xFF293143)),
+    color: colors.surface,
+    borderRadius: AppRadii.cardRadius,
+    border: Border.all(color: colors.border),
+    boxShadow: AppShadows.card,
   );
 }
 

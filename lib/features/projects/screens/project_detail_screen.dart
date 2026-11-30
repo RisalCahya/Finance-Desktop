@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../../../shared/widgets/confirmation_dialog.dart';
 import '../models/project_model.dart';
 import '../services/project_service.dart';
@@ -56,9 +57,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     } catch (error) {
       if (mounted) {
         setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal memuat project: $error')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal memuat project: $error')));
       }
     }
   }
@@ -75,7 +76,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: Text(task == null ? 'Tambah Task' : 'Edit Task'),
           content: SizedBox(
             width: 440,
@@ -225,7 +225,6 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: Text(task.title),
           content: SizedBox(
             width: 500,
@@ -255,9 +254,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                         controller.clear();
                         subtasks
                           ..clear()
-                          ..addAll(
-                            await widget.service.getSubtasks(task.id!),
-                          );
+                          ..addAll(await widget.service.getSubtasks(task.id!));
                         setDialogState(() {});
                       },
                       child: const Text('Tambah'),
@@ -350,15 +347,11 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.sidebarColor,
         title: Text(_project.name),
         actions: [
           IconButton(
             onPressed: _deleteProject,
-            icon: const Icon(
-              Icons.delete_outline,
-              color: Color(0xFFE78B8B),
-            ),
+            icon: const Icon(Icons.delete_outline, color: Color(0xFFE78B8B)),
           ),
           const SizedBox(width: 8),
         ],
@@ -440,9 +433,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 width: 300,
                 child: _KanbanColumn(
                   title: TaskStatus.label(status),
-                  tasks: _tasks
-                      .where((task) => task.status == status)
-                      .toList(),
+                  tasks: _tasks.where((task) => task.status == status).toList(),
                   onTaskTap: _showTaskDialog,
                   onSubtasks: _showSubtasks,
                   onStatus: (task, value) async {
@@ -511,12 +502,13 @@ class _KanbanColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF151A25),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surfaceSubtle,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,7 +520,7 @@ class _KanbanColumn extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -536,7 +528,7 @@ class _KanbanColumn extends StatelessWidget {
                 ),
                 CircleAvatar(
                   radius: 12,
-                  backgroundColor: const Color(0xFF293143),
+                  backgroundColor: colors.surface,
                   child: Text(
                     '${tasks.length}',
                     style: const TextStyle(fontSize: 11),
@@ -547,11 +539,11 @@ class _KanbanColumn extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (tasks.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
               child: Text(
                 'Belum ada task.',
-                style: TextStyle(color: AppTheme.mutedColor),
+                style: TextStyle(color: colors.secondaryText),
               ),
             )
           else
@@ -560,9 +552,10 @@ class _KanbanColumn extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardColor,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF30394B)),
+                  border: Border.all(color: colors.border),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -574,7 +567,7 @@ class _KanbanColumn extends StatelessWidget {
                             onTap: () => onTaskTap(task),
                             child: Text(
                               task.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -612,8 +605,8 @@ class _KanbanColumn extends StatelessWidget {
                         task.description!,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppTheme.mutedColor,
+                        style: TextStyle(
+                          color: colors.secondaryText,
                           fontSize: 12,
                         ),
                       ),

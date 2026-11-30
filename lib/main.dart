@@ -26,7 +26,9 @@ class MyPersonalSpace extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'My Personal Space',
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.light,
       home: MainDashboard(dashboardService: dashboardService),
     );
   }
@@ -70,9 +72,9 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Row(
         children: [
-          // SIDEBAR
           AppSidebar(
             selectedIndex: selectedIndex,
             menuItems: menuItems,
@@ -85,7 +87,6 @@ class _MainDashboardState extends State<MainDashboard> {
             },
           ),
 
-          // MAIN CONTENT
           Expanded(
             child: selectedIndex == 0
                 ? DashboardContent(

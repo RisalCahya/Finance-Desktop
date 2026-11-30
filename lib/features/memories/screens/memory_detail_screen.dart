@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_semantic_colors.dart';
 import '../../../shared/widgets/confirmation_dialog.dart';
 import '../models/memory_model.dart';
 import '../services/memory_service.dart';
@@ -104,16 +105,17 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final semantic = AppSemanticColors.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppTheme.sidebarColor,
         title: const Text('Detail Kenangan'),
         actions: [
           IconButton(
             onPressed: _busy ? null : _toggleFavorite,
             icon: Icon(
               _memory.isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: _memory.isFavorite ? const Color(0xFFE78B8B) : null,
+              color: _memory.isFavorite ? semantic.danger : colors.secondaryText,
             ),
           ),
           IconButton(
@@ -156,8 +158,8 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen> {
             const SizedBox(height: 20),
             SelectableText(
               _memory.story,
-              style: const TextStyle(
-                color: Color(0xFFD7DBE6),
+              style: TextStyle(
+                color: colors.primaryText,
                 fontSize: 16,
                 height: 1.7,
               ),
@@ -195,22 +197,25 @@ class _MemoryDetailScreenState extends State<MemoryDetailScreen> {
 }
 
 Widget _chip(IconData icon, String text) {
-  return Container(
+  return Builder(builder: (context) {
+    final colors = AppColors.of(context);
+    return Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
     decoration: BoxDecoration(
-      color: AppTheme.cardColor,
+      color: colors.surface,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFF293143)),
+      border: Border.all(color: colors.border),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppTheme.mutedColor),
+        Icon(icon, size: 14, color: colors.secondaryText),
         const SizedBox(width: 6),
         Text(text, style: const TextStyle(fontSize: 12)),
       ],
     ),
-  );
+    );
+  });
 }
 
 String _formatDate(DateTime date) =>

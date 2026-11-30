@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../models/journal_entry.dart';
 
 class JournalCard extends StatelessWidget {
@@ -11,15 +12,17 @@ class JournalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF293143)),
+          color: colors.surface,
+          borderRadius: AppRadii.cardRadius,
+          border: Border.all(color: colors.border),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,8 +44,8 @@ class JournalCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   _shortDate(entry.entryAt),
-                  style: const TextStyle(
-                    color: AppTheme.mutedColor,
+                  style: TextStyle(
+                    color: colors.secondaryText,
                     fontSize: 12,
                   ),
                 ),
@@ -53,8 +56,8 @@ class JournalCard extends StatelessWidget {
               entry.content,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppTheme.mutedColor,
+              style: TextStyle(
+                color: colors.secondaryText,
                 height: 1.45,
               ),
             ),
@@ -94,16 +97,17 @@ class _MetadataChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF293143),
+        color: colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppTheme.mutedColor),
+          Icon(icon, size: 13, color: colors.secondaryText),
           const SizedBox(width: 5),
           Text(label, style: const TextStyle(fontSize: 11)),
         ],
@@ -119,15 +123,16 @@ class _TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.accentColor.withValues(alpha: 0.12),
+        color: colors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         '#$label',
-        style: const TextStyle(color: Color(0xFFB8C9FF), fontSize: 11),
+        style: TextStyle(color: colors.primary, fontSize: 11),
       ),
     );
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
+import '../../../core/theme/app_semantic_colors.dart';
 import '../../../shared/widgets/async_state_widgets.dart';
 import '../../../shared/widgets/confirmation_dialog.dart';
 import '../models/memory_model.dart';
@@ -125,7 +127,6 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
         title: Text(album == null ? 'Tambah Album' : 'Edit Album'),
         content: SizedBox(
           width: 420,
@@ -194,7 +195,6 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppTheme.cardColor,
         title: const Text('Album'),
         content: SizedBox(
           width: 440,
@@ -315,6 +315,7 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
   Widget _header() {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final colors = AppColors.of(context);
         final actions = Wrap(
           spacing: 10,
           runSpacing: 10,
@@ -331,7 +332,7 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
             ),
           ],
         );
-        const title = Column(
+        final title = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -341,7 +342,7 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
             SizedBox(height: 8),
             Text(
               'Koleksi foto dan cerita yang ingin selalu kamu simpan.',
-              style: TextStyle(color: AppTheme.mutedColor),
+              style: TextStyle(color: colors.secondaryText),
             ),
           ],
         );
@@ -351,7 +352,7 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
             children: [title, const SizedBox(height: 16), actions],
           );
         }
-        return Row(children: [const Expanded(child: title), actions]);
+        return Row(children: [Expanded(child: title), actions]);
       },
     );
   }
@@ -523,6 +524,7 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
   }
 
   Widget _timeline() {
+    final colors = AppColors.of(context);
     return Column(
       children: [
         for (var index = 0; index < _memories.length; index++)
@@ -535,8 +537,8 @@ class _MemoriesOverviewState extends State<MemoriesOverview> {
                   width: 74,
                   child: Text(
                     _formatDate(_memories[index].memoryDate),
-                    style: const TextStyle(
-                      color: AppTheme.mutedColor,
+                    style: TextStyle(
+                      color: colors.secondaryText,
                       fontSize: 12,
                     ),
                   ),
@@ -578,15 +580,18 @@ class _MemoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final semantic = AppSemanticColors.of(context);
     final photo = memory.photos.firstOrNull;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF293143)),
+          color: colors.surface,
+          borderRadius: AppRadii.cardRadius,
+          border: Border.all(color: colors.border),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -598,15 +603,15 @@ class _MemoryCard extends StatelessWidget {
                   height: 180,
                   child: photo == null
                       ? Container(
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF252D3F),
-                            borderRadius: BorderRadius.vertical(
+                          decoration: BoxDecoration(
+                            color: colors.surfaceSubtle,
+                            borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(14),
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.photo_outlined,
-                            color: AppTheme.mutedColor,
+                            color: colors.secondaryText,
                             size: 42,
                           ),
                         )
@@ -622,7 +627,9 @@ class _MemoryCard extends StatelessWidget {
                   right: 8,
                   child: IconButton.filled(
                     style: IconButton.styleFrom(
-                      backgroundColor: Colors.black54,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.scrim.withValues(alpha: 0.65),
                     ),
                     onPressed: onFavorite,
                     icon: Icon(
@@ -630,8 +637,8 @@ class _MemoryCard extends StatelessWidget {
                           ? Icons.favorite
                           : Icons.favorite_border,
                       color: memory.isFavorite
-                          ? const Color(0xFFE78B8B)
-                          : Colors.white,
+                          ? semantic.danger
+                          : colors.onPrimary,
                     ),
                   ),
                 ),
@@ -656,8 +663,8 @@ class _MemoryCard extends StatelessWidget {
                     memory.story,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.mutedColor,
+                    style: TextStyle(
+                      color: colors.secondaryText,
                       height: 1.45,
                     ),
                   ),
@@ -668,8 +675,8 @@ class _MemoryCard extends StatelessWidget {
                     '${memory.location == null ? '' : ' • ${memory.location}'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.mutedColor,
+                    style: TextStyle(
+                      color: colors.secondaryText,
                       fontSize: 11,
                     ),
                   ),

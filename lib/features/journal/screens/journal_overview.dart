@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/async_state_widgets.dart';
 import '../models/journal_entry.dart';
 import '../services/journal_service.dart';
@@ -182,12 +182,13 @@ class _JournalOverviewState extends State<JournalOverview> {
   Widget _buildHeader() {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final colors = AppColors.of(context);
         final button = FilledButton.icon(
           onPressed: () => _openEditor(),
           icon: const Icon(Icons.add_rounded, size: 18),
           label: const Text('Tulis Jurnal'),
         );
-        final heading = const Column(
+        final heading =         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -197,7 +198,7 @@ class _JournalOverviewState extends State<JournalOverview> {
             SizedBox(height: 8),
             Text(
               'Catat hari, perasaan, dan pengalaman yang berarti.',
-              style: TextStyle(color: AppTheme.mutedColor),
+              style: TextStyle(color: colors.secondaryText),
             ),
           ],
         );
@@ -451,9 +452,9 @@ class _JournalOverviewState extends State<JournalOverview> {
             ),
             const SizedBox(height: 12),
             if (_selectedDate == null)
-              const Text(
+              Text(
                 'Pilih tanggal di kalender untuk melihat jurnal.',
-                style: TextStyle(color: AppTheme.mutedColor),
+                style: TextStyle(color: AppColors.of(context).secondaryText),
               )
             else if (entries.isEmpty)
               const AppEmptyState(

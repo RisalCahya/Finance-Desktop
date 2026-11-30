@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 
 class JournalCalendar extends StatelessWidget {
   final DateTime month;
@@ -20,6 +21,7 @@ class JournalCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final firstDay = DateTime(month.year, month.month);
     final dayCount = DateTime(month.year, month.month + 1, 0).day;
     final leadingCells = firstDay.weekday % 7;
@@ -28,9 +30,10 @@ class JournalCalendar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF293143)),
+        color: colors.surface,
+        borderRadius: AppRadii.cardRadius,
+        border: Border.all(color: colors.border),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         children: [
@@ -45,7 +48,7 @@ class JournalCalendar extends StatelessWidget {
                 child: Text(
                   _monthLabel(firstDay),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                   ),
@@ -107,9 +110,9 @@ class JournalCalendar extends StatelessWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: selected
-                                ? AppTheme.accentColor
+                                ? colors.primary
                                 : count > 0
-                                ? AppTheme.accentColor.withValues(alpha: 0.12)
+                                ? colors.primary.withValues(alpha: 0.1)
                                 : null,
                             borderRadius: BorderRadius.circular(9),
                           ),
@@ -120,7 +123,7 @@ class JournalCalendar extends StatelessWidget {
                                 '${date.day}',
                                 style: TextStyle(
                                   color: selected
-                                      ? Colors.white
+                                      ? colors.onPrimary
                                       : null,
                                   fontWeight: count > 0 || selected
                                       ? FontWeight.w600
@@ -134,8 +137,8 @@ class JournalCalendar extends StatelessWidget {
                                   margin: const EdgeInsets.only(top: 3),
                                   decoration: BoxDecoration(
                                     color: selected
-                                        ? Colors.white
-                                        : AppTheme.accentColor,
+                                        ? colors.onPrimary
+                                        : colors.primary,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
@@ -162,12 +165,13 @@ class _Weekday extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     return Expanded(
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: AppTheme.mutedColor,
+        style: TextStyle(
+          color: colors.secondaryText,
           fontSize: 10,
           letterSpacing: 0.8,
         ),

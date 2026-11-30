@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
+import '../../../core/theme/app_semantic_colors.dart';
 import '../models/goal_model.dart';
 
 class GoalCard extends StatelessWidget {
@@ -11,11 +13,13 @@ class GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final semantic = AppSemanticColors.of(context);
     final statusColor = switch (goal.status) {
-      GoalStatus.completed => const Color(0xFF58C9A5),
-      GoalStatus.onHold => const Color(0xFFF2B866),
-      GoalStatus.inProgress => AppTheme.accentColor,
-      _ => AppTheme.mutedColor,
+      GoalStatus.completed => semantic.success,
+      GoalStatus.onHold => semantic.warning,
+      GoalStatus.inProgress => colors.primary,
+      _ => colors.secondaryText,
     };
     return InkWell(
       onTap: onTap,
@@ -23,9 +27,10 @@ class GoalCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF293143)),
+          color: colors.surface,
+          borderRadius: AppRadii.cardRadius,
+          border: Border.all(color: colors.border),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +63,7 @@ class GoalCard extends StatelessWidget {
               goal.description ?? 'Belum ada deskripsi.',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppTheme.mutedColor),
+              style: TextStyle(color: colors.secondaryText),
             ),
             const SizedBox(height: 14),
             ClipRRect(
@@ -66,7 +71,7 @@ class GoalCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: goal.progress / 100,
                 minHeight: 8,
-                backgroundColor: const Color(0xFF30394B),
+                backgroundColor: colors.surfaceSubtle,
                 color: statusColor,
               ),
             ),
@@ -76,10 +81,7 @@ class GoalCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 _chip(GoalStatus.label(goal.status), statusColor),
-                _chip(
-                  GoalCategory.label(goal.category),
-                  AppTheme.accentColor,
-                ),
+                _chip(GoalCategory.label(goal.category), colors.primary),
                 if (goal.targetDate != null)
                   _chip(_formatDate(goal.targetDate!), const Color(0xFFC08BEE)),
               ],

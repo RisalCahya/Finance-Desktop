@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../../../data/storage/local_file_storage.dart';
 import '../models/memory_model.dart';
 
@@ -27,7 +28,7 @@ class MemoryPhotoView extends StatelessWidget {
       future: file.exists(),
       builder: (context, snapshot) {
         if (snapshot.data != true) {
-          return _missing(width, height);
+          return _missing(context, width, height);
         }
         return ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -36,7 +37,7 @@ class MemoryPhotoView extends StatelessWidget {
             width: width,
             height: height,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => _missing(width, height),
+            errorBuilder: (_, _, _) => _missing(context, width, height),
           ),
         );
       },
@@ -44,24 +45,25 @@ class MemoryPhotoView extends StatelessWidget {
   }
 }
 
-Widget _missing(double? width, double? height) {
+Widget _missing(BuildContext context, double? width, double? height) {
+  final colors = AppColors.of(context);
   return Container(
     width: width,
     height: height,
     decoration: BoxDecoration(
-      color: const Color(0xFF252D3F),
-      borderRadius: BorderRadius.circular(12),
+      color: colors.surfaceSubtle,
+      borderRadius: AppRadii.mediumRadius,
     ),
-    child: const Column(
+    child: Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.broken_image_outlined, color: AppTheme.mutedColor),
+        Icon(Icons.broken_image_outlined, color: colors.secondaryText),
         SizedBox(height: 6),
         Text(
           'Foto tidak tersedia',
           textAlign: TextAlign.center,
-          style: TextStyle(color: AppTheme.mutedColor, fontSize: 11),
+          style: TextStyle(color: colors.secondaryText, fontSize: 11),
         ),
       ],
     ),

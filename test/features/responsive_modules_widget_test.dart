@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_space/data/database/app_database.dart';
@@ -48,6 +50,32 @@ void main() {
     expect(find.text('Projects'), findsOneWidget);
     expect(find.text('Belum ada project'), findsOneWidget);
   });
+
+  testWidgets('Projects search controller survives page disposal', (
+    tester,
+  ) async {
+    final database = AppDatabase.test(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: 'build/test/projects-controller-lifecycle.db',
+    );
+    addTearDown(database.close);
+    final completer = Completer<List<PersonalProject>>();
+    final service = _DelayedProjectFixture(database, completer);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: Scaffold(body: ProjectsOverview(service: service)),
+      ),
+    );
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox());
+    completer.complete(const []);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _GoalFixture extends GoalService {
@@ -72,4 +100,20 @@ class _ProjectFixture extends ProjectService {
     String? category,
     bool activeOnly = false,
   }) async => const [];
+}
+
+class _DelayedProjectFixture extends ProjectService {
+  final Completer<List<PersonalProject>> completer;
+
+  _DelayedProjectFixture(AppDatabase database, this.completer)
+    : super.test(database: database);
+
+  @override
+  Future<List<PersonalProject>> getProjects({
+    String query = '',
+    String? category,
+    bool activeOnly = false,
+  }) {
+    return completer.future;
+  }
 }

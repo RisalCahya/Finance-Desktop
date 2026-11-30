@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../../../shared/widgets/async_state_widgets.dart';
 import '../../../shared/widgets/confirmation_dialog.dart';
 import '../models/goal_model.dart';
@@ -98,7 +99,6 @@ class _GoalsOverviewState extends State<GoalsOverview> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: const Text('Tambah Goal'),
           content: SizedBox(
             width: 480,
@@ -253,7 +253,6 @@ class _GoalsOverviewState extends State<GoalsOverview> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: Text(habit == null ? 'Tambah Habit' : 'Edit Habit'),
           content: SizedBox(
             width: 430,
@@ -358,6 +357,7 @@ class _GoalsOverviewState extends State<GoalsOverview> {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
+              final colors = AppColors.of(context);
               final action = FilledButton.icon(
                 onPressed: _view == _GoalsView.goals
                     ? _showGoalDialog
@@ -367,7 +367,7 @@ class _GoalsOverviewState extends State<GoalsOverview> {
                   _view == _GoalsView.goals ? 'Tambah Goal' : 'Tambah Habit',
                 ),
               );
-              const title = Column(
+              final title = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -377,7 +377,7 @@ class _GoalsOverviewState extends State<GoalsOverview> {
                   SizedBox(height: 8),
                   Text(
                     'Bangun progress dan kebiasaan yang konsisten.',
-                    style: TextStyle(color: AppTheme.mutedColor),
+                    style: TextStyle(color: colors.secondaryText),
                   ),
                 ],
               );
@@ -387,7 +387,7 @@ class _GoalsOverviewState extends State<GoalsOverview> {
                   children: [title, const SizedBox(height: 14), action],
                 );
               }
-              return Row(children: [const Expanded(child: title), action]);
+              return Row(children: [Expanded(child: title), action]);
             },
           ),
           const SizedBox(height: 20),
@@ -526,6 +526,7 @@ class _GoalsOverviewState extends State<GoalsOverview> {
   }
 
   Widget _habitsView() {
+    final colors = AppColors.of(context);
     if (_habits.isEmpty) {
       return const AppEmptyState(
         icon: Icons.repeat_rounded,
@@ -540,9 +541,10 @@ class _GoalsOverviewState extends State<GoalsOverview> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: AppTheme.cardColor,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF293143)),
+                color: colors.surface,
+                borderRadius: AppRadii.cardRadius,
+                border: Border.all(color: colors.border),
+                boxShadow: AppShadows.card,
               ),
               child: Row(
                 children: [
@@ -556,15 +558,15 @@ class _GoalsOverviewState extends State<GoalsOverview> {
                             fontWeight: FontWeight.w600,
                             color: habit.isActive
                                 ? null
-                                : AppTheme.mutedColor,
+                                : colors.secondaryText,
                           ),
                         ),
                         if (habit.description != null) ...[
                           const SizedBox(height: 4),
                           Text(
                             habit.description!,
-                            style: const TextStyle(
-                              color: AppTheme.mutedColor,
+                            style: TextStyle(
+                              color: colors.secondaryText,
                               fontSize: 12,
                             ),
                           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_layout_tokens.dart';
 
 class AppSidebar extends StatelessWidget {
   final int selectedIndex;
@@ -17,27 +19,31 @@ class AppSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
-      width: 225,
-      color: AppTheme.sidebarColor,
-      padding: const EdgeInsets.all(20),
+      width: 208,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: colors.sidebar,
+        border: Border(right: BorderSide(color: colors.border)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.blur_on_rounded,
-                  color: AppTheme.accentColor, size: 30),
-              SizedBox(width: 10),
+              Icon(Icons.blur_on_rounded, color: colors.primary, size: 30),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: FittedBox(
                   alignment: Alignment.centerLeft,
                   fit: BoxFit.scaleDown,
                   child: Text(
                     'MY SPACE',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -45,65 +51,69 @@ class AppSidebar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 45),
-          const Text(
+          const SizedBox(height: 44),
+          Text(
             'WORKSPACE',
-            style: TextStyle(
-              color: AppTheme.mutedColor,
-              fontSize: 11,
+            style: textTheme.labelSmall?.copyWith(
+              color: colors.secondaryText,
               letterSpacing: 1.5,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: AppSpacing.md),
           Expanded(
             child: ListView(
               padding: EdgeInsets.zero,
               children: List.generate(menuItems.length, (index) {
                 final isSelected = selectedIndex == index;
-
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => onItemSelected(index),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 13,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppTheme.accentColor.withValues(alpha: 0.15)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            menuIcons[index],
-                            size: 19,
-                            color: isSelected
-                                ? AppTheme.accentColor
-                                : AppTheme.mutedColor,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              menuItems[index],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppTheme.mutedColor,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: AppRadii.controlRadius,
+                      hoverColor: colors.surfaceSubtle,
+                      focusColor: colors.primary.withValues(alpha: 0.1),
+                      onTap: () => onItemSelected(index),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? colors.primary.withValues(alpha: 0.11)
+                              : Colors.transparent,
+                          borderRadius: AppRadii.controlRadius,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              menuIcons[index],
+                              size: 19,
+                              color: isSelected
+                                  ? colors.primary
+                                  : colors.secondaryText,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                menuItems[index],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: isSelected
+                                      ? colors.primary
+                                      : colors.secondaryText,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -111,15 +121,16 @@ class AppSidebar extends StatelessWidget {
               }),
             ),
           ),
-          const Divider(color: Color(0xFF303748)),
-          const Row(
+          const Divider(),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
             children: [
               CircleAvatar(
                 radius: 17,
-                backgroundColor: Color(0xFF34415F),
-                child: Icon(Icons.person, color: Colors.white, size: 19),
+                backgroundColor: colors.primary.withValues(alpha: 0.12),
+                child: Icon(Icons.person, color: colors.primary, size: 19),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,15 +139,16 @@ class AppSidebar extends StatelessWidget {
                       'My Profile',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       'Personal Workspace',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppTheme.mutedColor,
-                        fontSize: 10,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.secondaryText,
                       ),
                     ),
                   ],

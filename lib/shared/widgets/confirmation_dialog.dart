@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_semantic_colors.dart';
 
 Future<bool> showDestructiveConfirmation({
   required BuildContext context,
@@ -9,10 +9,10 @@ Future<bool> showDestructiveConfirmation({
   String confirmLabel = 'Hapus',
   String cancelLabel = 'Batal',
 }) async {
+  final semantic = AppSemanticColors.of(context);
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppTheme.cardColor,
       title: Text(title),
       content: Text(message),
       actions: [
@@ -22,7 +22,8 @@ Future<bool> showDestructiveConfirmation({
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFE06C6C),
+            backgroundColor: semantic.danger,
+            foregroundColor: semantic.onDanger,
           ),
           onPressed: () => Navigator.pop(dialogContext, true),
           child: Text(confirmLabel),

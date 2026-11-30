@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/async_state_widgets.dart';
 import '../models/project_model.dart';
 import '../services/project_service.dart';
@@ -45,20 +45,30 @@ class _ProjectsOverviewState extends State<ProjectsOverview> {
   }
 
   Future<void> _load() async {
+    if (!mounted) {
+      return;
+    }
+    final query = _searchController.text.trim();
+    final category = _category;
+    final activeOnly = _activeOnly;
+
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final all = await _service.getProjects();
-      final displayed = _category == null &&
-              _searchController.text.trim().isEmpty &&
-              !_activeOnly
+      if (!mounted) {
+        return;
+      }
+      final displayed = category == null &&
+              query.isEmpty &&
+              !activeOnly
           ? all
           : await _service.getProjects(
-              query: _searchController.text,
-              category: _category,
-              activeOnly: _activeOnly,
+              query: query,
+              category: category,
+              activeOnly: activeOnly,
             );
       if (!mounted) {
         return;
@@ -94,7 +104,6 @@ class _ProjectsOverviewState extends State<ProjectsOverview> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardColor,
           title: Text(project == null ? 'Tambah Project' : 'Edit Project'),
           content: SizedBox(
             width: 480,
@@ -225,12 +234,13 @@ class _ProjectsOverviewState extends State<ProjectsOverview> {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
+              final colors = AppColors.of(context);
               final action = FilledButton.icon(
                 onPressed: _showProjectDialog,
                 icon: const Icon(Icons.add),
                 label: const Text('Tambah Project'),
               );
-              const title = Column(
+              final title = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -240,7 +250,7 @@ class _ProjectsOverviewState extends State<ProjectsOverview> {
                   SizedBox(height: 8),
                   Text(
                     'Atur project personal, task, dan subtask.',
-                    style: TextStyle(color: AppTheme.mutedColor),
+                    style: TextStyle(color: colors.secondaryText),
                   ),
                 ],
               );
@@ -250,7 +260,7 @@ class _ProjectsOverviewState extends State<ProjectsOverview> {
                   children: [title, const SizedBox(height: 14), action],
                 );
               }
-              return Row(children: [const Expanded(child: title), action]);
+              return Row(children: [Expanded(child: title), action]);
             },
           ),
           const SizedBox(height: 20),

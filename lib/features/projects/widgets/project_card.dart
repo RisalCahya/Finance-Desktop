@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_layout_tokens.dart';
 import '../models/project_model.dart';
 
 class ProjectCard extends StatelessWidget {
@@ -11,6 +12,7 @@ class ProjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     final progress = project.progress;
     return InkWell(
       onTap: onTap,
@@ -18,9 +20,10 @@ class ProjectCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF293143)),
+          color: colors.surface,
+          borderRadius: AppRadii.cardRadius,
+          border: Border.all(color: colors.border),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +61,7 @@ class ProjectCard extends StatelessWidget {
               project.description ?? 'Belum ada deskripsi.',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppTheme.mutedColor),
+              style: TextStyle(color: colors.secondaryText),
             ),
             const SizedBox(height: 16),
             Row(
@@ -66,8 +69,8 @@ class ProjectCard extends StatelessWidget {
               children: [
                 Text(
                   '${project.completedTaskCount}/${project.taskCount} task selesai',
-                  style: const TextStyle(
-                    color: AppTheme.mutedColor,
+                  style: TextStyle(
+                    color: colors.secondaryText,
                     fontSize: 12,
                   ),
                 ),
@@ -83,7 +86,7 @@ class ProjectCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress / 100,
                 minHeight: 8,
-                backgroundColor: const Color(0xFF30394B),
+                backgroundColor: colors.surfaceSubtle,
                 color: const Color(0xFFE7AC68),
               ),
             ),
@@ -93,8 +96,8 @@ class ProjectCard extends StatelessWidget {
               '${project.deadline == null ? '' : ' → ${_formatDate(project.deadline!)}'}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppTheme.mutedColor,
+              style: TextStyle(
+                color: colors.secondaryText,
                 fontSize: 11,
               ),
             ),

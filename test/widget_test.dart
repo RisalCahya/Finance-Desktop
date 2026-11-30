@@ -23,6 +23,18 @@ void main() {
     expect(find.text('MY SPACE'), findsOneWidget);
     expect(find.text('Good morning 👋'), findsOneWidget);
     expect(find.text('Tulis Jurnal'), findsOneWidget);
+    expect(find.text('Tambah Memory'), findsOneWidget);
+    expect(find.text('Tambah Goal'), findsOneWidget);
+    expect(find.text('Tambah Project'), findsOneWidget);
+
+    final cardRect = tester.getRect(
+      find.byKey(const Key('quick-actions-card')),
+    );
+    final projectRect = tester.getRect(find.byKey(const Key('quick-action-5')));
+    expect(projectRect.bottom, lessThanOrEqualTo(cardRect.bottom));
+    expect(find.text('Tambah Memory'), findsOneWidget);
+    expect(find.text('Tambah Goal'), findsOneWidget);
+    expect(find.text('Tambah Project'), findsOneWidget);
   });
 
   testWidgets('dashboard layout fits a compact desktop viewport', (
@@ -44,6 +56,17 @@ void main() {
     expect(find.text('MY SPACE'), findsOneWidget);
     expect(find.text('Good morning 👋'), findsOneWidget);
     expect(find.text('Personal Workspace'), findsOneWidget);
+
+    expect(find.text('Tulis Jurnal'), findsOneWidget);
+    expect(find.text('Tambah Memory'), findsOneWidget);
+    expect(find.text('Tambah Goal'), findsOneWidget);
+    expect(find.text('Tambah Project'), findsOneWidget);
+
+    final cardRect = tester.getRect(
+      find.byKey(const Key('quick-actions-card')),
+    );
+    final projectRect = tester.getRect(find.byKey(const Key('quick-action-5')));
+    expect(projectRect.bottom, lessThanOrEqualTo(cardRect.bottom));
   });
 }
 
